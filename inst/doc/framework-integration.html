@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Cheryl Isabella Lim" />
+
+<meta name="date" content="2025-10-22" />
+
+<title>Framework Integration with leakr</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Framework Integration with leakr</h1>
+<h4 class="author">Cheryl Isabella Lim</h4>
+<h4 class="date">2025-10-22</h4>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(leakr)</span></code></pre></div>
+<div id="introduction" class="section level2">
+<h2>Introduction</h2>
+<p>The leakr package integrates seamlessly with popular machine learning
+frameworks in R, allowing you to incorporate leakage detection directly
+into existing modelling workflows. This vignette demonstrates how to use
+leakr with <strong>caret</strong>, <strong>mlr3</strong>, and
+<strong>tidymodels</strong> frameworks.</p>
+<p>Integration functions automatically extract relevant information from
+trained models and preprocessing pipelines, making it easy to audit your
+complete machine learning workflow for potential data leakage
+issues.</p>
+</div>
+<div id="integration-with-caret" class="section level2">
+<h2>Integration with caret</h2>
+<p>The <strong>caret</strong> package is widely used for classification
+and regression training. leakr can analyse caret training objects to
+detect leakage in the underlying data and preprocessing steps.</p>
+<div id="basic-caret-integration" class="section level3">
+<h3>Basic caret Integration</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Load required libraries</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">library</span>(caret)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co"># Prepare iris data for caret</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">data</span>(iris)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co"># Create train/test split using caret</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>train_index <span class="ot">&lt;-</span> <span class="fu">createDataPartition</span>(iris<span class="sc">$</span>Species, <span class="at">p =</span> <span class="fl">0.8</span>, <span class="at">list =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>train_data <span class="ot">&lt;-</span> iris[train_index, ]</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>test_data <span class="ot">&lt;-</span> iris[<span class="sc">-</span>train_index, ]</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co"># Train a model using caret</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>model_fit <span class="ot">&lt;-</span> <span class="fu">train</span>(</span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a>  Species <span class="sc">~</span> ., </span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a>  <span class="at">data =</span> train_data, </span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;rf&quot;</span>,</span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a>  <span class="at">trControl =</span> <span class="fu">trainControl</span>(<span class="at">method =</span> <span class="st">&quot;cv&quot;</span>, <span class="at">number =</span> <span class="dv">5</span>)</span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a>)</span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="co"># Use leakr to audit the caret model</span></span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a>caret_audit <span class="ot">&lt;-</span> <span class="fu">leakr_from_caret</span>(</span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a>  <span class="at">train_obj =</span> model_fit,</span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a>  <span class="at">original_data =</span> iris,</span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a>  <span class="at">target_name =</span> <span class="st">&quot;Species&quot;</span></span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a>)</span>
+<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a></span>
+<span id="cb2-28"><a href="#cb2-28" tabindex="-1"></a><span class="fu">print</span>(caret_audit)</span></code></pre></div>
+</div>
+<div id="advanced-caret-integration-with-preprocessing" class="section level3">
+<h3>Advanced caret Integration with Preprocessing</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Example with preprocessing steps that might introduce leakage</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">456</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co"># Create a more complex dataset</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>complex_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>  <span class="at">feature1 =</span> <span class="fu">rnorm</span>(<span class="dv">200</span>),</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>  <span class="at">feature2 =</span> <span class="fu">rnorm</span>(<span class="dv">200</span>, <span class="dv">50</span>, <span class="dv">10</span>),</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>  <span class="at">feature3 =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>), <span class="dv">200</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>  <span class="at">target =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;positive&quot;</span>, <span class="st">&quot;negative&quot;</span>), <span class="dv">200</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>)</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co"># Add missing values to demonstrate preprocessing</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a>complex_data<span class="sc">$</span>feature1[<span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">200</span>, <span class="dv">20</span>)] <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a>complex_data<span class="sc">$</span>feature2[<span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">200</span>, <span class="dv">15</span>)] <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co"># Create train/test split</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a>train_idx <span class="ot">&lt;-</span> <span class="fu">createDataPartition</span>(complex_data<span class="sc">$</span>target, <span class="at">p =</span> <span class="fl">0.7</span>, <span class="at">list =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a>train_complex <span class="ot">&lt;-</span> complex_data[train_idx, ]</span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a>test_complex <span class="ot">&lt;-</span> complex_data[<span class="sc">-</span>train_idx, ]</span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a><span class="co"># Define preprocessing with potential leakage risks</span></span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a>preprocess_recipe <span class="ot">&lt;-</span> <span class="fu">preProcess</span>(</span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a>  train_complex[, <span class="sc">-</span><span class="dv">4</span>],  <span class="co"># Exclude target</span></span>
+<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a>  <span class="at">method =</span> <span class="fu">c</span>(<span class="st">&quot;center&quot;</span>, <span class="st">&quot;scale&quot;</span>, <span class="st">&quot;medianImpute&quot;</span>)</span>
+<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a>)</span>
+<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a></span>
+<span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a><span class="co"># Train model with preprocessing</span></span>
+<span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a>model_complex <span class="ot">&lt;-</span> <span class="fu">train</span>(</span>
+<span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a>  target <span class="sc">~</span> .,</span>
+<span id="cb3-30"><a href="#cb3-30" tabindex="-1"></a>  <span class="at">data =</span> train_complex,</span>
+<span id="cb3-31"><a href="#cb3-31" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;glm&quot;</span>,</span>
+<span id="cb3-32"><a href="#cb3-32" tabindex="-1"></a>  <span class="at">preProcess =</span> <span class="fu">c</span>(<span class="st">&quot;center&quot;</span>, <span class="st">&quot;scale&quot;</span>, <span class="st">&quot;medianImpute&quot;</span>),</span>
+<span id="cb3-33"><a href="#cb3-33" tabindex="-1"></a>  <span class="at">trControl =</span> <span class="fu">trainControl</span>(<span class="at">method =</span> <span class="st">&quot;cv&quot;</span>, <span class="at">number =</span> <span class="dv">3</span>)</span>
+<span id="cb3-34"><a href="#cb3-34" tabindex="-1"></a>)</span>
+<span id="cb3-35"><a href="#cb3-35" tabindex="-1"></a></span>
+<span id="cb3-36"><a href="#cb3-36" tabindex="-1"></a><span class="co"># Audit the complex workflow</span></span>
+<span id="cb3-37"><a href="#cb3-37" tabindex="-1"></a>complex_audit <span class="ot">&lt;-</span> <span class="fu">leakr_from_caret</span>(</span>
+<span id="cb3-38"><a href="#cb3-38" tabindex="-1"></a>  <span class="at">train_obj =</span> model_complex,</span>
+<span id="cb3-39"><a href="#cb3-39" tabindex="-1"></a>  <span class="at">original_data =</span> complex_data,</span>
+<span id="cb3-40"><a href="#cb3-40" tabindex="-1"></a>  <span class="at">target_name =</span> <span class="st">&quot;target&quot;</span></span>
+<span id="cb3-41"><a href="#cb3-41" tabindex="-1"></a>)</span>
+<span id="cb3-42"><a href="#cb3-42" tabindex="-1"></a></span>
+<span id="cb3-43"><a href="#cb3-43" tabindex="-1"></a><span class="co"># Generate detailed summary</span></span>
+<span id="cb3-44"><a href="#cb3-44" tabindex="-1"></a>caret_summary <span class="ot">&lt;-</span> <span class="fu">leakr_summarise</span>(complex_audit, <span class="at">show_config =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-45"><a href="#cb3-45" tabindex="-1"></a><span class="fu">print</span>(caret_summary)</span></code></pre></div>
+</div>
+</div>
+<div id="integration-with-mlr3" class="section level2">
+<h2>Integration with mlr3</h2>
+<p>The <strong>mlr3</strong> ecosystem provides a modern,
+object-oriented approach to machine learning in R. leakr can extract
+information from mlr3 tasks and learners.</p>
+<div id="basic-mlr3-integration" class="section level3">
+<h3>Basic mlr3 Integration</h3>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Load mlr3 components</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">library</span>(mlr3)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="fu">library</span>(mlr3learners)</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co"># Create an mlr3 task</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>iris_task <span class="ot">&lt;-</span> TaskClassif<span class="sc">$</span><span class="fu">new</span>(</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>  <span class="at">id =</span> <span class="st">&quot;iris_classification&quot;</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>  <span class="at">backend =</span> iris,</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>  <span class="at">target =</span> <span class="st">&quot;Species&quot;</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>)</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co"># Use leakr to audit the mlr3 task</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>mlr3_audit <span class="ot">&lt;-</span> <span class="fu">leakr_from_mlr3</span>(</span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>  <span class="at">task =</span> iris_task,</span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>  <span class="at">include_target =</span> <span class="cn">TRUE</span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>)</span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a></span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="fu">print</span>(mlr3_audit)</span></code></pre></div>
+</div>
+<div id="advanced-mlr3-integration-with-pipelines" class="section level3">
+<h3>Advanced mlr3 Integration with Pipelines</h3>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">library</span>(mlr3pipelines)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co"># Create a more complex dataset for demonstration</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>titanic_like <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="at">age =</span> <span class="fu">c</span>(<span class="fu">rnorm</span>(<span class="dv">100</span>, <span class="dv">35</span>, <span class="dv">10</span>), <span class="fu">rep</span>(<span class="cn">NA</span>, <span class="dv">20</span>)),</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="at">fare =</span> <span class="fu">c</span>(<span class="fu">rnorm</span>(<span class="dv">100</span>, <span class="dv">50</span>, <span class="dv">20</span>), <span class="fu">rep</span>(<span class="cn">NA</span>, <span class="dv">20</span>)),</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  <span class="at">sex =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;male&quot;</span>, <span class="st">&quot;female&quot;</span>), <span class="dv">120</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>  <span class="at">class =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;1st&quot;</span>, <span class="st">&quot;2nd&quot;</span>, <span class="st">&quot;3rd&quot;</span>), <span class="dv">120</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>  <span class="at">survived =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;yes&quot;</span>, <span class="st">&quot;no&quot;</span>), <span class="dv">120</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">TRUE</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>)</span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co"># Create task</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>survival_task <span class="ot">&lt;-</span> TaskClassif<span class="sc">$</span><span class="fu">new</span>(</span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>  <span class="at">id =</span> <span class="st">&quot;survival_prediction&quot;</span>,</span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>  <span class="at">backend =</span> titanic_like,</span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>  <span class="at">target =</span> <span class="st">&quot;survived&quot;</span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>)</span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="co"># Create preprocessing pipeline that might introduce leakage</span></span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a>preprocessing_pipeline <span class="ot">&lt;-</span> <span class="fu">po</span>(<span class="st">&quot;imputehist&quot;</span>) <span class="sc">%&gt;&gt;%</span>  <span class="co"># Imputation</span></span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a>  <span class="fu">po</span>(<span class="st">&quot;scale&quot;</span>) <span class="sc">%&gt;&gt;%</span>                               <span class="co"># Scaling</span></span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a>  <span class="fu">po</span>(<span class="st">&quot;encode&quot;</span>)                                   <span class="co"># Factor encoding</span></span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a></span>
+<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a><span class="co"># Create full pipeline with learner</span></span>
+<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a>full_pipeline <span class="ot">&lt;-</span> preprocessing_pipeline <span class="sc">%&gt;&gt;%</span></span>
+<span id="cb5-27"><a href="#cb5-27" tabindex="-1"></a>  <span class="fu">po</span>(<span class="st">&quot;learner&quot;</span>, <span class="fu">lrn</span>(<span class="st">&quot;classif.rpart&quot;</span>))</span>
+<span id="cb5-28"><a href="#cb5-28" tabindex="-1"></a></span>
+<span id="cb5-29"><a href="#cb5-29" tabindex="-1"></a><span class="co"># Convert to learner</span></span>
+<span id="cb5-30"><a href="#cb5-30" tabindex="-1"></a>pipeline_learner <span class="ot">&lt;-</span> <span class="fu">as_learner</span>(full_pipeline)</span>
+<span id="cb5-31"><a href="#cb5-31" tabindex="-1"></a></span>
+<span id="cb5-32"><a href="#cb5-32" tabindex="-1"></a><span class="co"># Audit the mlr3 pipeline</span></span>
+<span id="cb5-33"><a href="#cb5-33" tabindex="-1"></a>pipeline_audit <span class="ot">&lt;-</span> <span class="fu">leakr_from_mlr3</span>(</span>
+<span id="cb5-34"><a href="#cb5-34" tabindex="-1"></a>  <span class="at">task =</span> survival_task,</span>
+<span id="cb5-35"><a href="#cb5-35" tabindex="-1"></a>  <span class="at">include_target =</span> <span class="cn">TRUE</span></span>
+<span id="cb5-36"><a href="#cb5-36" tabindex="-1"></a>)</span>
+<span id="cb5-37"><a href="#cb5-37" tabindex="-1"></a></span>
+<span id="cb5-38"><a href="#cb5-38" tabindex="-1"></a><span class="co"># Detailed analysis</span></span>
+<span id="cb5-39"><a href="#cb5-39" tabindex="-1"></a>mlr3_summary <span class="ot">&lt;-</span> <span class="fu">leakr_summarise</span>(pipeline_audit, <span class="at">top_n =</span> <span class="dv">8</span>)</span>
+<span id="cb5-40"><a href="#cb5-40" tabindex="-1"></a><span class="fu">print</span>(mlr3_summary)</span></code></pre></div>
+</div>
+</div>
+<div id="integration-with-tidymodels" class="section level2">
+<h2>Integration with tidymodels</h2>
+<p>The <strong>tidymodels</strong> framework provides a consistent
+approach to modelling in R. leakr can analyse workflows and recipes for
+potential leakage issues.</p>
+<div id="basic-tidymodels-integration" class="section level3">
+<h3>Basic tidymodels Integration</h3>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># Load tidymodels components</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">library</span>(tidymodels)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co"># Create initial split</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="fu">data</span>(iris)</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">789</span>)</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>iris_split <span class="ot">&lt;-</span> <span class="fu">initial_split</span>(iris, <span class="at">prop =</span> <span class="fl">0.8</span>, <span class="at">strata =</span> Species)</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co"># Create recipe</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>iris_recipe <span class="ot">&lt;-</span> <span class="fu">recipe</span>(Species <span class="sc">~</span> ., <span class="at">data =</span> <span class="fu">training</span>(iris_split)) <span class="sc">%&gt;%</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>  <span class="fu">step_normalize</span>(<span class="fu">all_numeric_predictors</span>()) <span class="sc">%&gt;%</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>  <span class="fu">step_dummy</span>(<span class="fu">all_nominal_predictors</span>())</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co"># Create model specification</span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>iris_model <span class="ot">&lt;-</span> <span class="fu">rand_forest</span>(<span class="at">mode =</span> <span class="st">&quot;classification&quot;</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a>  <span class="fu">set_engine</span>(<span class="st">&quot;ranger&quot;</span>)</span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a><span class="co"># Create workflow</span></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a>iris_workflow <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a>  <span class="fu">add_recipe</span>(iris_recipe) <span class="sc">%&gt;%</span></span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a>  <span class="fu">add_model</span>(iris_model)</span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a></span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a><span class="co"># Use leakr to audit the tidymodels workflow</span></span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a>tidymodels_audit <span class="ot">&lt;-</span> <span class="fu">leakr_from_tidymodels</span>(</span>
+<span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a>  <span class="at">workflow =</span> iris_workflow,</span>
+<span id="cb6-26"><a href="#cb6-26" tabindex="-1"></a>  <span class="at">data =</span> iris</span>
+<span id="cb6-27"><a href="#cb6-27" tabindex="-1"></a>)</span>
+<span id="cb6-28"><a href="#cb6-28" tabindex="-1"></a></span>
+<span id="cb6-29"><a href="#cb6-29" tabindex="-1"></a><span class="fu">print</span>(tidymodels_audit)</span></code></pre></div>
+</div>
+<div id="advanced-tidymodels-integration-with-feature-engineering" class="section level3">
+<h3>Advanced tidymodels Integration with Feature Engineering</h3>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co"># Create a dataset with potential feature engineering leakage</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">987</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>engineering_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="at">customer_id =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">300</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="at">purchase_amount =</span> <span class="fu">rlnorm</span>(<span class="dv">300</span>, <span class="dv">3</span>, <span class="dv">1</span>),</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  <span class="at">days_since_last =</span> <span class="fu">rpois</span>(<span class="dv">300</span>, <span class="dv">30</span>),</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>  <span class="at">category =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;electronics&quot;</span>, <span class="st">&quot;clothing&quot;</span>, <span class="st">&quot;books&quot;</span>), <span class="dv">300</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>  <span class="at">month =</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>, <span class="dv">300</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>  <span class="at">will_return =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;yes&quot;</span>, <span class="st">&quot;no&quot;</span>), <span class="dv">300</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>, <span class="at">prob =</span> <span class="fu">c</span>(<span class="fl">0.3</span>, <span class="fl">0.7</span>)))</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>)</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co"># Add potential leakage: customer_lifetime_value (future information)</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>engineering_data<span class="sc">$</span>customer_lifetime_value <span class="ot">&lt;-</span> </span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>  <span class="fu">ifelse</span>(engineering_data<span class="sc">$</span>will_return <span class="sc">==</span> <span class="st">&quot;yes&quot;</span>, </span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a>         engineering_data<span class="sc">$</span>purchase_amount <span class="sc">*</span> <span class="fu">runif</span>(<span class="dv">300</span>, <span class="dv">2</span>, <span class="dv">5</span>),</span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>         engineering_data<span class="sc">$</span>purchase_amount <span class="sc">*</span> <span class="fu">runif</span>(<span class="dv">300</span>, <span class="fl">0.5</span>, <span class="fl">1.5</span>))</span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a></span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="co"># Create data split</span></span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a>engineering_split <span class="ot">&lt;-</span> <span class="fu">initial_split</span>(engineering_data, <span class="at">prop =</span> <span class="fl">0.8</span>, <span class="at">strata =</span> will_return)</span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a></span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="co"># Create comprehensive recipe with potential leakage sources</span></span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a>engineering_recipe <span class="ot">&lt;-</span> <span class="fu">recipe</span>(will_return <span class="sc">~</span> ., <span class="at">data =</span> <span class="fu">training</span>(engineering_split)) <span class="sc">%&gt;%</span></span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a>  <span class="fu">update_role</span>(customer_id, <span class="at">new_role =</span> <span class="st">&quot;ID&quot;</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a>  <span class="fu">step_log</span>(purchase_amount, customer_lifetime_value) <span class="sc">%&gt;%</span></span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a>  <span class="fu">step_normalize</span>(<span class="fu">all_numeric_predictors</span>()) <span class="sc">%&gt;%</span></span>
+<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a>  <span class="fu">step_dummy</span>(<span class="fu">all_nominal_predictors</span>()) <span class="sc">%&gt;%</span></span>
+<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a>  <span class="fu">step_interact</span>(<span class="at">terms =</span> <span class="sc">~</span> purchase_amount<span class="sc">:</span>days_since_last) <span class="sc">%&gt;%</span></span>
+<span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a>  <span class="fu">step_pca</span>(<span class="fu">all_numeric_predictors</span>(), <span class="at">num_comp =</span> <span class="dv">5</span>)</span>
+<span id="cb7-29"><a href="#cb7-29" tabindex="-1"></a></span>
+<span id="cb7-30"><a href="#cb7-30" tabindex="-1"></a><span class="co"># Create model specification</span></span>
+<span id="cb7-31"><a href="#cb7-31" tabindex="-1"></a>engineering_model <span class="ot">&lt;-</span> <span class="fu">logistic_reg</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb7-32"><a href="#cb7-32" tabindex="-1"></a>  <span class="fu">set_engine</span>(<span class="st">&quot;glm&quot;</span>)</span>
+<span id="cb7-33"><a href="#cb7-33" tabindex="-1"></a></span>
+<span id="cb7-34"><a href="#cb7-34" tabindex="-1"></a><span class="co"># Create workflow</span></span>
+<span id="cb7-35"><a href="#cb7-35" tabindex="-1"></a>engineering_workflow <span class="ot">&lt;-</span> <span class="fu">workflow</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb7-36"><a href="#cb7-36" tabindex="-1"></a>  <span class="fu">add_recipe</span>(engineering_recipe) <span class="sc">%&gt;%</span></span>
+<span id="cb7-37"><a href="#cb7-37" tabindex="-1"></a>  <span class="fu">add_model</span>(engineering_model)</span>
+<span id="cb7-38"><a href="#cb7-38" tabindex="-1"></a></span>
+<span id="cb7-39"><a href="#cb7-39" tabindex="-1"></a><span class="co"># Audit the complex tidymodels workflow</span></span>
+<span id="cb7-40"><a href="#cb7-40" tabindex="-1"></a>complex_tidymodels_audit <span class="ot">&lt;-</span> <span class="fu">leakr_from_tidymodels</span>(</span>
+<span id="cb7-41"><a href="#cb7-41" tabindex="-1"></a>  <span class="at">workflow =</span> engineering_workflow,</span>
+<span id="cb7-42"><a href="#cb7-42" tabindex="-1"></a>  <span class="at">data =</span> engineering_data</span>
+<span id="cb7-43"><a href="#cb7-43" tabindex="-1"></a>)</span>
+<span id="cb7-44"><a href="#cb7-44" tabindex="-1"></a></span>
+<span id="cb7-45"><a href="#cb7-45" tabindex="-1"></a><span class="co"># Generate detailed summary</span></span>
+<span id="cb7-46"><a href="#cb7-46" tabindex="-1"></a>tidymodels_summary <span class="ot">&lt;-</span> <span class="fu">leakr_summarise</span>(</span>
+<span id="cb7-47"><a href="#cb7-47" tabindex="-1"></a>  complex_tidymodels_audit, </span>
+<span id="cb7-48"><a href="#cb7-48" tabindex="-1"></a>  <span class="at">top_n =</span> <span class="dv">10</span>, </span>
+<span id="cb7-49"><a href="#cb7-49" tabindex="-1"></a>  <span class="at">show_config =</span> <span class="cn">TRUE</span></span>
+<span id="cb7-50"><a href="#cb7-50" tabindex="-1"></a>)</span>
+<span id="cb7-51"><a href="#cb7-51" tabindex="-1"></a></span>
+<span id="cb7-52"><a href="#cb7-52" tabindex="-1"></a><span class="fu">print</span>(tidymodels_summary)</span></code></pre></div>
+</div>
+</div>
+<div id="data-import-and-export-integration" class="section level2">
+<h2>Data Import and Export Integration</h2>
+<p>leakr provides seamless integration with data import/export
+operations, allowing you to audit data as part of your data
+pipeline:</p>
+<div id="import-with-automatic-auditing" class="section level3">
+<h3>Import with Automatic Auditing</h3>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># Import data with automatic leakage checking</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="co"># This would typically be used with real files</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>example_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">100</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  <span class="at">feature1 =</span> <span class="fu">rnorm</span>(<span class="dv">100</span>),</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>  <span class="at">feature2 =</span> <span class="fu">sample</span>(letters[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>], <span class="dv">100</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>  <span class="at">target =</span> <span class="fu">factor</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>), <span class="dv">100</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>)</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co"># Simulate importing and auditing in one step</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>imported_audit <span class="ot">&lt;-</span> <span class="fu">leakr_audit</span>(</span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>  <span class="at">data =</span> example_data,</span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>  <span class="at">target =</span> <span class="st">&quot;target&quot;</span>,</span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a>  <span class="at">id =</span> <span class="st">&quot;id&quot;</span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>)</span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a></span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a><span class="co"># Quick import function (simulated)</span></span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a>leakr_quick_audit <span class="ot">&lt;-</span> <span class="cf">function</span>(data_path, target, ...) {</span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a>  <span class="co"># In practice, this would use leakr_import() followed by leakr_audit()</span></span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a>  <span class="co"># data &lt;- leakr_import(data_path, ...)</span></span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a>  <span class="co"># audit &lt;- leakr_audit(data, target = target)</span></span>
+<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a>  <span class="co"># return(list(data = data, audit = audit))</span></span>
+<span id="cb8-23"><a href="#cb8-23" tabindex="-1"></a>  </span>
+<span id="cb8-24"><a href="#cb8-24" tabindex="-1"></a>  <span class="co"># For demonstration</span></span>
+<span id="cb8-25"><a href="#cb8-25" tabindex="-1"></a>  <span class="fu">return</span>(imported_audit)</span>
+<span id="cb8-26"><a href="#cb8-26" tabindex="-1"></a>}</span></code></pre></div>
+</div>
+<div id="export-with-audit-reports" class="section level3">
+<h3>Export with Audit Reports</h3>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># Export data along with audit reports</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>export_config <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="at">include_audit_report =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>  <span class="at">format =</span> <span class="st">&quot;comprehensive&quot;</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>  <span class="at">generate_summary =</span> <span class="cn">TRUE</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>)</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co"># This would export both data and audit results</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co"># leakr_export_data(</span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#   data = example_data,</span></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="co">#   file_path = &quot;audited_dataset&quot;,</span></span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#   audit_report = imported_audit,</span></span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="co">#   config = export_config</span></span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="co"># )</span></span></code></pre></div>
+</div>
+</div>
+<div id="snapshot-and-version-control-integration" class="section level2">
+<h2>Snapshot and Version Control Integration</h2>
+<p>leakr supports data versioning and snapshot functionality for
+tracking changes in leakage patterns over time:</p>
+<div id="creating-data-snapshots" class="section level3">
+<h3>Creating Data Snapshots</h3>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="co"># Create snapshot of current data state</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>snapshot_info <span class="ot">&lt;-</span> <span class="fu">leakr_create_snapshot</span>(</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="at">data =</span> example_data,</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">&quot;baseline_data&quot;</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>  <span class="at">metadata =</span> <span class="fu">list</span>(</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>    <span class="at">created_by =</span> <span class="st">&quot;data_scientist&quot;</span>,</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>    <span class="at">purpose =</span> <span class="st">&quot;baseline_analysis&quot;</span>,</span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>    <span class="at">version =</span> <span class="st">&quot;1.0&quot;</span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>  )</span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a>)</span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co"># List available snapshots</span></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a>available_snapshots <span class="ot">&lt;-</span> <span class="fu">leakr_list_snapshots</span>()</span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a><span class="fu">print</span>(available_snapshots)</span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a></span>
+<span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a><span class="co"># Load previous snapshot for comparison</span></span>
+<span id="cb10-17"><a href="#cb10-17" tabindex="-1"></a><span class="co"># previous_data &lt;- leakr_load_snapshot(&quot;baseline_data&quot;)</span></span></code></pre></div>
+</div>
+</div>
+<div id="workflow-integration-patterns" class="section level2">
+<h2>Workflow Integration Patterns</h2>
+<div id="pattern-1-pre-training-validation" class="section level3">
+<h3>Pattern 1: Pre-Training Validation</h3>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># Complete pre-training validation workflow</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>validate_before_training <span class="ot">&lt;-</span> <span class="cf">function</span>(data, target, <span class="at">test_split =</span> <span class="fl">0.2</span>) {</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  <span class="co"># Step 1: Basic data validation</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>  validated_data <span class="ot">&lt;-</span> <span class="fu">validate_and_preprocess_data</span>(</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>    <span class="at">data =</span> data,</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>    <span class="at">target =</span> target,</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>    <span class="at">split =</span> <span class="cn">NULL</span>,</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>    <span class="at">id =</span> <span class="cn">NULL</span>,</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>    <span class="at">config =</span> <span class="fu">list</span>(<span class="at">remove_empty_cols =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a>  )</span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a>  </span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a>  <span class="co"># Step 2: Create train/test split</span></span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a>  <span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(validated_data)</span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a>  train_indices <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span>n, (<span class="dv">1</span> <span class="sc">-</span> test_split) <span class="sc">*</span> n)</span>
+<span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a>  split_vector <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="st">&quot;test&quot;</span>, n)</span>
+<span id="cb11-17"><a href="#cb11-17" tabindex="-1"></a>  split_vector[train_indices] <span class="ot">&lt;-</span> <span class="st">&quot;train&quot;</span></span>
+<span id="cb11-18"><a href="#cb11-18" tabindex="-1"></a>  </span>
+<span id="cb11-19"><a href="#cb11-19" tabindex="-1"></a>  <span class="co"># Step 3: Comprehensive leakage audit</span></span>
+<span id="cb11-20"><a href="#cb11-20" tabindex="-1"></a>  audit_report <span class="ot">&lt;-</span> <span class="fu">leakr_audit</span>(</span>
+<span id="cb11-21"><a href="#cb11-21" tabindex="-1"></a>    <span class="at">data =</span> validated_data,</span>
+<span id="cb11-22"><a href="#cb11-22" tabindex="-1"></a>    <span class="at">target =</span> target,</span>
+<span id="cb11-23"><a href="#cb11-23" tabindex="-1"></a>    <span class="at">split =</span> split_vector</span>
+<span id="cb11-24"><a href="#cb11-24" tabindex="-1"></a>  )</span>
+<span id="cb11-25"><a href="#cb11-25" tabindex="-1"></a>  </span>
+<span id="cb11-26"><a href="#cb11-26" tabindex="-1"></a>  <span class="co"># Step 4: Check for blocking issues</span></span>
+<span id="cb11-27"><a href="#cb11-27" tabindex="-1"></a>  critical_issues <span class="ot">&lt;-</span> <span class="fu">length</span>(audit_report<span class="sc">$</span>issues[</span>
+<span id="cb11-28"><a href="#cb11-28" tabindex="-1"></a>    <span class="fu">sapply</span>(audit_report<span class="sc">$</span>issues, <span class="cf">function</span>(x) x<span class="sc">$</span>severity <span class="sc">==</span> <span class="st">&quot;high&quot;</span>)</span>
+<span id="cb11-29"><a href="#cb11-29" tabindex="-1"></a>  ])</span>
+<span id="cb11-30"><a href="#cb11-30" tabindex="-1"></a>  </span>
+<span id="cb11-31"><a href="#cb11-31" tabindex="-1"></a>  <span class="cf">if</span> (critical_issues <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb11-32"><a href="#cb11-32" tabindex="-1"></a>    <span class="fu">warning</span>(<span class="fu">paste</span>(<span class="st">&quot;Found&quot;</span>, critical_issues, <span class="st">&quot;critical issues. Review before training.&quot;</span>))</span>
+<span id="cb11-33"><a href="#cb11-33" tabindex="-1"></a>  }</span>
+<span id="cb11-34"><a href="#cb11-34" tabindex="-1"></a>  </span>
+<span id="cb11-35"><a href="#cb11-35" tabindex="-1"></a>  <span class="fu">return</span>(<span class="fu">list</span>(</span>
+<span id="cb11-36"><a href="#cb11-36" tabindex="-1"></a>    <span class="at">data =</span> validated_data,</span>
+<span id="cb11-37"><a href="#cb11-37" tabindex="-1"></a>    <span class="at">split =</span> split_vector,</span>
+<span id="cb11-38"><a href="#cb11-38" tabindex="-1"></a>    <span class="at">audit =</span> audit_report,</span>
+<span id="cb11-39"><a href="#cb11-39" tabindex="-1"></a>    <span class="at">safe_to_train =</span> critical_issues <span class="sc">==</span> <span class="dv">0</span></span>
+<span id="cb11-40"><a href="#cb11-40" tabindex="-1"></a>  ))</span>
+<span id="cb11-41"><a href="#cb11-41" tabindex="-1"></a>}</span>
+<span id="cb11-42"><a href="#cb11-42" tabindex="-1"></a></span>
+<span id="cb11-43"><a href="#cb11-43" tabindex="-1"></a><span class="co"># Example usage</span></span>
+<span id="cb11-44"><a href="#cb11-44" tabindex="-1"></a><span class="co"># validation_result &lt;- validate_before_training(your_data, &quot;target_column&quot;)</span></span>
+<span id="cb11-45"><a href="#cb11-45" tabindex="-1"></a><span class="co"># if (validation_result$safe_to_train) {</span></span>
+<span id="cb11-46"><a href="#cb11-46" tabindex="-1"></a><span class="co">#   # Proceed with model training</span></span>
+<span id="cb11-47"><a href="#cb11-47" tabindex="-1"></a><span class="co"># }</span></span></code></pre></div>
+</div>
+<div id="pattern-2-post-training-audit" class="section level3">
+<h3>Pattern 2: Post-Training Audit</h3>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="co"># Post-training comprehensive audit</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>post_training_audit <span class="ot">&lt;-</span> <span class="cf">function</span>(model_object, <span class="at">framework =</span> <span class="st">&quot;caret&quot;</span>) {</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  </span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>  audit_result <span class="ot">&lt;-</span> <span class="cf">switch</span>(framework,</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>    <span class="st">&quot;caret&quot;</span> <span class="ot">=</span> <span class="fu">leakr_from_caret</span>(model_object),</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>    <span class="st">&quot;mlr3&quot;</span> <span class="ot">=</span> <span class="fu">leakr_from_mlr3</span>(model_object),</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>    <span class="st">&quot;tidymodels&quot;</span> <span class="ot">=</span> <span class="fu">leakr_from_tidymodels</span>(model_object),</span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>    <span class="fu">stop</span>(<span class="st">&quot;Unsupported framework&quot;</span>)</span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>  )</span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a>  </span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a>  <span class="co"># Generate comprehensive summary</span></span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a>  summary_report <span class="ot">&lt;-</span> <span class="fu">leakr_summarise</span>(</span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a>    audit_result,</span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a>    <span class="at">top_n =</span> <span class="dv">15</span>,</span>
+<span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a>    <span class="at">show_config =</span> <span class="cn">TRUE</span></span>
+<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a>  )</span>
+<span id="cb12-17"><a href="#cb12-17" tabindex="-1"></a>  </span>
+<span id="cb12-18"><a href="#cb12-18" tabindex="-1"></a>  <span class="fu">return</span>(<span class="fu">list</span>(</span>
+<span id="cb12-19"><a href="#cb12-19" tabindex="-1"></a>    <span class="at">audit =</span> audit_result,</span>
+<span id="cb12-20"><a href="#cb12-20" tabindex="-1"></a>    <span class="at">summary =</span> summary_report</span>
+<span id="cb12-21"><a href="#cb12-21" tabindex="-1"></a>  ))</span>
+<span id="cb12-22"><a href="#cb12-22" tabindex="-1"></a>}</span></code></pre></div>
+</div>
+<div id="pattern-3-continuous-monitoring" class="section level3">
+<h3>Pattern 3: Continuous Monitoring</h3>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="co"># Set up continuous monitoring for production data</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>setup_leakage_monitoring <span class="ot">&lt;-</span> <span class="cf">function</span>(data_source, target, <span class="at">schedule =</span> <span class="st">&quot;daily&quot;</span>) {</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  </span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  monitor_config <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>    <span class="at">alert_threshold =</span> <span class="st">&quot;medium&quot;</span>,  <span class="co"># Alert on medium+ severity issues</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>    <span class="at">notification_email =</span> <span class="st">&quot;data-team@company.com&quot;</span>,</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>    <span class="at">generate_plots =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>    <span class="at">archive_reports =</span> <span class="cn">TRUE</span></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a>  )</span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a>  </span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a>  <span class="co"># This would typically integrate with a scheduler like cron</span></span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a>  monitoring_function <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a>    <span class="co"># Load current data</span></span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a>    current_data <span class="ot">&lt;-</span> <span class="fu">data_source</span>()  <span class="co"># Function to fetch current data</span></span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a>    </span>
+<span id="cb13-16"><a href="#cb13-16" tabindex="-1"></a>    <span class="co"># Run audit</span></span>
+<span id="cb13-17"><a href="#cb13-17" tabindex="-1"></a>    current_audit <span class="ot">&lt;-</span> <span class="fu">leakr_audit</span>(</span>
+<span id="cb13-18"><a href="#cb13-18" tabindex="-1"></a>      <span class="at">data =</span> current_data,</span>
+<span id="cb13-19"><a href="#cb13-19" tabindex="-1"></a>      <span class="at">target =</span> target,</span>
+<span id="cb13-20"><a href="#cb13-20" tabindex="-1"></a>      <span class="at">config =</span> monitor_config</span>
+<span id="cb13-21"><a href="#cb13-21" tabindex="-1"></a>    )</span>
+<span id="cb13-22"><a href="#cb13-22" tabindex="-1"></a>    </span>
+<span id="cb13-23"><a href="#cb13-23" tabindex="-1"></a>    <span class="co"># Check for issues requiring attention</span></span>
+<span id="cb13-24"><a href="#cb13-24" tabindex="-1"></a>    medium_high_issues <span class="ot">&lt;-</span> <span class="fu">length</span>(current_audit<span class="sc">$</span>issues[</span>
+<span id="cb13-25"><a href="#cb13-25" tabindex="-1"></a>      <span class="fu">sapply</span>(current_audit<span class="sc">$</span>issues, <span class="cf">function</span>(x) x<span class="sc">$</span>severity <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;medium&quot;</span>, <span class="st">&quot;high&quot;</span>))</span>
+<span id="cb13-26"><a href="#cb13-26" tabindex="-1"></a>    ])</span>
+<span id="cb13-27"><a href="#cb13-27" tabindex="-1"></a>    </span>
+<span id="cb13-28"><a href="#cb13-28" tabindex="-1"></a>    <span class="cf">if</span> (medium_high_issues <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb13-29"><a href="#cb13-29" tabindex="-1"></a>      <span class="co"># Send alert (implementation would depend on your notification system)</span></span>
+<span id="cb13-30"><a href="#cb13-30" tabindex="-1"></a>      <span class="fu">message</span>(<span class="fu">paste</span>(<span class="st">&quot;Leakage monitoring alert:&quot;</span>, medium_high_issues, <span class="st">&quot;issues detected&quot;</span>))</span>
+<span id="cb13-31"><a href="#cb13-31" tabindex="-1"></a>    }</span>
+<span id="cb13-32"><a href="#cb13-32" tabindex="-1"></a>    </span>
+<span id="cb13-33"><a href="#cb13-33" tabindex="-1"></a>    <span class="co"># Archive report with timestamp</span></span>
+<span id="cb13-34"><a href="#cb13-34" tabindex="-1"></a>    timestamp <span class="ot">&lt;-</span> <span class="fu">format</span>(<span class="fu">Sys.time</span>(), <span class="st">&quot;%Y%m%d_%H%M%S&quot;</span>)</span>
+<span id="cb13-35"><a href="#cb13-35" tabindex="-1"></a>    <span class="co"># save(current_audit, file = paste0(&quot;audit_&quot;, timestamp, &quot;.RData&quot;))</span></span>
+<span id="cb13-36"><a href="#cb13-36" tabindex="-1"></a>    </span>
+<span id="cb13-37"><a href="#cb13-37" tabindex="-1"></a>    <span class="fu">return</span>(current_audit)</span>
+<span id="cb13-38"><a href="#cb13-38" tabindex="-1"></a>  }</span>
+<span id="cb13-39"><a href="#cb13-39" tabindex="-1"></a>  </span>
+<span id="cb13-40"><a href="#cb13-40" tabindex="-1"></a>  <span class="fu">return</span>(monitoring_function)</span>
+<span id="cb13-41"><a href="#cb13-41" tabindex="-1"></a>}</span>
+<span id="cb13-42"><a href="#cb13-42" tabindex="-1"></a></span>
+<span id="cb13-43"><a href="#cb13-43" tabindex="-1"></a><span class="co"># Example setup</span></span>
+<span id="cb13-44"><a href="#cb13-44" tabindex="-1"></a><span class="co"># monitor &lt;- setup_leakage_monitoring(</span></span>
+<span id="cb13-45"><a href="#cb13-45" tabindex="-1"></a><span class="co">#   data_source = function() { read.csv(&quot;daily_data.csv&quot;) },</span></span>
+<span id="cb13-46"><a href="#cb13-46" tabindex="-1"></a><span class="co">#   target = &quot;outcome&quot;</span></span>
+<span id="cb13-47"><a href="#cb13-47" tabindex="-1"></a><span class="co"># )</span></span>
+<span id="cb13-48"><a href="#cb13-48" tabindex="-1"></a><span class="co"># daily_audit &lt;- monitor()</span></span></code></pre></div>
+</div>
+</div>
+<div id="performance-considerations" class="section level2">
+<h2>Performance Considerations</h2>
+<div id="memory-efficient-processing" class="section level3">
+<h3>Memory-Efficient Processing</h3>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="co"># Configuration for large-scale processing</span></span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>large_scale_config <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="at">sample_size =</span> <span class="dv">10000</span>,           <span class="co"># Limit memory usage</span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>  <span class="at">chunk_processing =</span> <span class="cn">TRUE</span>,        <span class="co"># Process in chunks</span></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>  <span class="at">parallel_detectors =</span> <span class="cn">FALSE</span>,     <span class="co"># Disable if memory constrained</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>  <span class="at">save_intermediate =</span> <span class="cn">TRUE</span>,       <span class="co"># Save intermediate results</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>  <span class="at">cleanup_temp =</span> <span class="cn">TRUE</span>            <span class="co"># Clean up temporary objects</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>)</span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a><span class="co"># Process very large dataset efficiently</span></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a>process_large_dataset <span class="ot">&lt;-</span> <span class="cf">function</span>(data_path, target, <span class="at">config =</span> large_scale_config) {</span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a>  </span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a>  <span class="co"># Process in chunks if dataset is too large to fit in memory</span></span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">file.size</span>(data_path) <span class="sc">&gt;</span> <span class="fl">1e9</span>) {  <span class="co"># &gt; 1GB</span></span>
+<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a>    <span class="co"># Implement chunked processing</span></span>
+<span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a>    <span class="fu">message</span>(<span class="st">&quot;Large dataset detected, using chunked processing&quot;</span>)</span>
+<span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a>    </span>
+<span id="cb14-18"><a href="#cb14-18" tabindex="-1"></a>    <span class="co"># This would implement actual chunked reading and processing</span></span>
+<span id="cb14-19"><a href="#cb14-19" tabindex="-1"></a>    <span class="co"># chunk_results &lt;- process_in_chunks(data_path, target, config)</span></span>
+<span id="cb14-20"><a href="#cb14-20" tabindex="-1"></a>    <span class="co"># combined_audit &lt;- combine_audit_results(chunk_results)</span></span>
+<span id="cb14-21"><a href="#cb14-21" tabindex="-1"></a>    <span class="co"># return(combined_audit)</span></span>
+<span id="cb14-22"><a href="#cb14-22" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb14-23"><a href="#cb14-23" tabindex="-1"></a>    <span class="co"># Standard processing for manageable datasets</span></span>
+<span id="cb14-24"><a href="#cb14-24" tabindex="-1"></a>    data <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(data_path)</span>
+<span id="cb14-25"><a href="#cb14-25" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">leakr_audit</span>(data, <span class="at">target =</span> target, <span class="at">config =</span> config))</span>
+<span id="cb14-26"><a href="#cb14-26" tabindex="-1"></a>  }</span>
+<span id="cb14-27"><a href="#cb14-27" tabindex="-1"></a>}</span></code></pre></div>
+</div>
+</div>
+<div id="best-practices-for-framework-integration" class="section level2">
+<h2>Best Practices for Framework Integration</h2>
+<div id="integration-timing" class="section level3">
+<h3>1. Integration Timing</h3>
+<ul>
+<li><strong>Pre-training</strong>: Audit raw data before any
+preprocessing</li>
+<li><strong>Post-preprocessing</strong>: Check for leakage introduced by
+feature engineering</li>
+<li><strong>Post-training</strong>: Validate that model training didn’t
+expose leakage patterns</li>
+<li><strong>Production</strong>: Monitor for data drift and emerging
+leakage patterns</li>
+</ul>
+</div>
+<div id="configuration-management" class="section level3">
+<h3>2. Configuration Management</h3>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="co"># Create environment-specific configurations</span></span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>development_config <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  <span class="at">sample_size =</span> <span class="dv">1000</span>,</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  <span class="at">generate_plots =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>  <span class="at">detailed_logging =</span> <span class="cn">TRUE</span></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>)</span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a>production_config <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a>  <span class="at">sample_size =</span> <span class="dv">10000</span>,</span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a>  <span class="at">generate_plots =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a>  <span class="at">detailed_logging =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a>  <span class="at">alert_on_issues =</span> <span class="cn">TRUE</span></span>
+<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a>)</span>
+<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a></span>
+<span id="cb15-15"><a href="#cb15-15" tabindex="-1"></a>testing_config <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb15-16"><a href="#cb15-16" tabindex="-1"></a>  <span class="at">sample_size =</span> <span class="dv">500</span>,</span>
+<span id="cb15-17"><a href="#cb15-17" tabindex="-1"></a>  <span class="at">run_all_detectors =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb15-18"><a href="#cb15-18" tabindex="-1"></a>  <span class="at">strict_thresholds =</span> <span class="cn">TRUE</span></span>
+<span id="cb15-19"><a href="#cb15-19" tabindex="-1"></a>)</span></code></pre></div>
+</div>
+<div id="error-handling-and-logging" class="section level3">
+<h3>3. Error Handling and Logging</h3>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="co"># Robust error handling for production environments</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>safe_audit <span class="ot">&lt;-</span> <span class="cf">function</span>(data, target, ...) {</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>  <span class="fu">tryCatch</span>({</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>    audit_result <span class="ot">&lt;-</span> <span class="fu">leakr_audit</span>(data, <span class="at">target =</span> target, ...)</span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>    </span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>    <span class="co"># Log successful audit</span></span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>    <span class="fu">message</span>(<span class="fu">paste</span>(<span class="st">&quot;Audit completed successfully at&quot;</span>, <span class="fu">Sys.time</span>()))</span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a>    </span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">list</span>(</span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a>      <span class="at">success =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a>      <span class="at">audit =</span> audit_result,</span>
+<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a>      <span class="at">timestamp =</span> <span class="fu">Sys.time</span>()</span>
+<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a>    ))</span>
+<span id="cb16-14"><a href="#cb16-14" tabindex="-1"></a>    </span>
+<span id="cb16-15"><a href="#cb16-15" tabindex="-1"></a>  }, <span class="at">error =</span> <span class="cf">function</span>(e) {</span>
+<span id="cb16-16"><a href="#cb16-16" tabindex="-1"></a>    <span class="co"># Log error details</span></span>
+<span id="cb16-17"><a href="#cb16-17" tabindex="-1"></a>    error_msg <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="st">&quot;Audit failed:&quot;</span>, e<span class="sc">$</span>message)</span>
+<span id="cb16-18"><a href="#cb16-18" tabindex="-1"></a>    <span class="fu">warning</span>(error_msg)</span>
+<span id="cb16-19"><a href="#cb16-19" tabindex="-1"></a>    </span>
+<span id="cb16-20"><a href="#cb16-20" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">list</span>(</span>
+<span id="cb16-21"><a href="#cb16-21" tabindex="-1"></a>      <span class="at">success =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb16-22"><a href="#cb16-22" tabindex="-1"></a>      <span class="at">error =</span> error_msg,</span>
+<span id="cb16-23"><a href="#cb16-23" tabindex="-1"></a>      <span class="at">timestamp =</span> <span class="fu">Sys.time</span>()</span>
+<span id="cb16-24"><a href="#cb16-24" tabindex="-1"></a>    ))</span>
+<span id="cb16-25"><a href="#cb16-25" tabindex="-1"></a>  })</span>
+<span id="cb16-26"><a href="#cb16-26" tabindex="-1"></a>}</span></code></pre></div>
+</div>
+</div>
+<div id="summary" class="section level2">
+<h2>Summary</h2>
+<p>This vignette has demonstrated comprehensive integration patterns for
+using leakr with major R machine learning frameworks:</p>
+<ul>
+<li><strong>caret integration</strong>: Extracting and auditing training
+objects and preprocessing pipelines</li>
+<li><strong>mlr3 integration</strong>: Working with tasks, learners, and
+complex pipelines<br />
+</li>
+<li><strong>tidymodels integration</strong>: Analysing workflows and
+recipes for leakage patterns</li>
+<li><strong>Data pipeline integration</strong>: Import/export workflows
+with built-in auditing</li>
+<li><strong>Monitoring and versioning</strong>: Snapshot management and
+continuous monitoring</li>
+<li><strong>Production patterns</strong>: Memory-efficient processing
+and robust error handling</li>
+</ul>
+<p>Key integration principles:</p>
+<ol style="list-style-type: decimal">
+<li><strong>Early detection</strong>: Integrate leakage detection early
+in your workflow</li>
+<li><strong>Comprehensive coverage</strong>: Audit both data and
+preprocessing steps</li>
+<li><strong>Framework consistency</strong>: Use framework-specific
+integration functions when available</li>
+<li><strong>Monitoring mindset</strong>: Set up continuous monitoring
+for production systems</li>
+<li><strong>Configuration management</strong>: Adapt detection
+sensitivity to your environment</li>
+</ol>
+<p>By following these patterns, you can ensure that leakage detection
+becomes a natural and reliable part of your machine learning workflows,
+helping maintain model integrity and reproducibility across different
+frameworks and environments.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
